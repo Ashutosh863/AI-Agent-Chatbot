@@ -1,8 +1,10 @@
-from typing import TypedDict, List
+from typing import Annotated, TypedDict, List
 
 from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, AIMessage, BaseMessage
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import StateGraph, START
+from langgraph.graph.message import add_messages
+from langgraph.prebuilt import ToolNode, tools_condition
 
 from tools import get_time, calculate
 from memory import load_messages, save_messages
@@ -24,7 +26,7 @@ llm_with_tools = llm.bind_tools(tools)
 # Define state
 class AgentState(TypedDict):
     session_id: str
-    messages: List[BaseMessage]
+    messages: Annotated[List[BaseMessage], add_messages]  # append, do not overwrite
 
 
 # Agent node
@@ -32,25 +34,22 @@ def agent_node(state: AgentState):
 
     response = llm_with_tools.invoke(state["messages"])
 
-    new_messages = state["messages"] + [response]
-
-    return {
-        "session_id": state["session_id"],
-        "messages": new_messages
-    }
+    return {"messages": [response]}
 
 
 # Create graph
 graph = StateGraph(AgentState)
 
-# Add node
+# Add nodes
 graph.add_node("agent", agent_node)
+graph.add_node("tools", ToolNode(tools))
 
 # FIX: Add START edge
 graph.add_edge(START, "agent")
 
-# Add END edge
-graph.add_edge("agent", END)
+# Run requested tools, then return to the agent; otherwise end
+graph.add_conditional_edges("agent", tools_condition)
+graph.add_edge("tools", "agent")
 
 # Compile graph
 agent_executor = graph.compile()
