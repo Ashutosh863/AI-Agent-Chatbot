@@ -37,8 +37,10 @@ def _evaluate(node):
 
 @tool
 def get_time():
-    """Get current time"""
-    return str(datetime.datetime.now())
+    """Get the current date and time, in UTC and in Indian Standard Time"""
+    utc = datetime.datetime.now(datetime.timezone.utc)
+    ist = utc.astimezone(datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+    return f"UTC: {utc:%Y-%m-%d %H:%M} | IST: {ist:%Y-%m-%d %H:%M}"
 
 
 @tool

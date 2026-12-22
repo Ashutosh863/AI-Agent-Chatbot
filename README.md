@@ -10,7 +10,7 @@ deployment architecture.
  ## Features
 
 -    Production-ready AI agent using LangGraph
--    Ultra-fast inference using Groq API (Llama 3)
+-    Fast inference using the Groq API (openai/gpt-oss-120b)
 -    Persistent chat memory using PostgreSQL
 -    Multi-session conversation support
 -    FastAPI backend with REST API
@@ -39,7 +39,7 @@ requirements.txt │ ├── frontend/ │ ├── app.py │ └── requ
 
 ##  Tech Stack
 
-AI / LLM: - LangGraph - Groq API (Llama 3)
+AI / LLM: - LangGraph - Groq API (openai/gpt-oss-120b)
 
 Backend: - FastAPI - Python - SQLAlchemy
 
@@ -85,3 +85,28 @@ Columns: - id - session_id - role - content - created_at
 GitHub:
 
 Repo : https://github.com/Ashutosh863/AI-Agent-Chatbot.git
+
+------------------------------------------------------------------------
+
+## Run locally
+
+Copy `.env.example` to `.env`, add your Groq key, then:
+
+    docker compose up --build
+
+Open http://localhost:8501
+
+## Deploy (free)
+
+1.  Database: create a free PostgreSQL project on Neon and copy its connection string.
+2.  Backend: on Render, create a Web Service from this repo, runtime Docker,
+    Dockerfile path `Dockerfile.backend`. Set `GROQ_API_KEY` and `POSTGRES_URL`.
+3.  Frontend: on Streamlit Community Cloud, deploy `frontend/app.py`. In the app's
+    secrets set `API_URL = "https://<your-backend>.onrender.com/chat"`.
+
+The table is created automatically when the backend starts.
+
+One-click links:
+
+- [Deploy the backend to Render](https://render.com/deploy?repo=https://github.com/Ashutosh863/AI-Agent-Chatbot)
+- [Deploy the frontend to Streamlit](https://share.streamlit.io/deploy?repository=Ashutosh863/AI-Agent-Chatbot&branch=main&mainModule=frontend/app.py)

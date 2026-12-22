@@ -1,0 +1,14 @@
+# Render Blueprint: creates the backend with one click.
+# Render asks for the two secret values during setup.
+services:
+  - type: web
+    name: ai-agent-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.backend
+    healthCheckPath: /
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: POSTGRES_URL
+        sync: false
