@@ -1,0 +1,2 @@
+# Lets a host that builds from the repository root install the backend packages
+-r backend/requirements.txt
