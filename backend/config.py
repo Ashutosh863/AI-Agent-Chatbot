@@ -16,6 +16,9 @@ if not GROQ_API_KEY:
 if not POSTGRES_URL:
     raise RuntimeError("POSTGRES_URL is not set")
 
-# Some hosts give "postgres://", which SQLAlchemy does not accept
-if POSTGRES_URL.startswith("postgres://"):
-    POSTGRES_URL = POSTGRES_URL.replace("postgres://", "postgresql://", 1)
+# Name the driver we install. Newer SQLAlchemy versions assume a different one for
+# "postgresql://", and some hosts give "postgres://", which is not accepted at all
+for prefix in ("postgres://", "postgresql://"):
+    if POSTGRES_URL.startswith(prefix):
+        POSTGRES_URL = "postgresql+psycopg2://" + POSTGRES_URL[len(prefix):]
+        break
